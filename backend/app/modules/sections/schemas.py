@@ -9,6 +9,7 @@ class MeetingInput(Input):
     meeting_day: int = Field(ge=0, le=6, description="Monday=0 through Sunday=6")
     start_time: time
     end_time: time
+    room_id: int | None = Field(default=None, gt=0)
 
     @model_validator(mode="after")
     def interval(self):
@@ -24,6 +25,7 @@ class MeetingOut(Output):
     meeting_day: int
     start_time: time
     end_time: time
+    room_id: int | None
 
 
 class SectionCreate(Input):
@@ -42,6 +44,19 @@ class SectionPatch(Input):
     capacity: int | None = Field(default=None, gt=0)
     teacher_id: int | None = Field(default=None, gt=0)
     meetings: list[MeetingInput] | None = Field(default=None, min_length=1, max_length=30)
+
+
+class RosterStudentOut(Output):
+    """What a teacher sees of an enrolled student: no contact details or personal records."""
+
+    student_id: int
+    student_number: str
+    full_name: str
+    last_name: str
+    first_name: str
+    patronymic: str | None
+    program: str | None
+    year_level: int
 
 
 class SectionOut(Output):

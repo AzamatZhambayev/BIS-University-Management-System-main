@@ -1,6 +1,6 @@
 import { APIRequestContext, expect, test } from "@playwright/test";
 
-import { accounts, apiAs, createSection, semesterByName, signIn, uniqueId } from "./helpers";
+import { accounts, apiAs, createSection, englishPage, semesterByName, signIn, uniqueId } from "./helpers";
 
 test.describe("administration", () => {
   test.beforeEach(async ({ page }) => {
@@ -101,7 +101,8 @@ test.describe("administration", () => {
     await dialog.getByLabel("Semester").selectOption(String(fall.semester_id));
     await dialog.getByLabel("Section number").fill("Z");
     await dialog.getByLabel("Capacity").fill("15");
-    await dialog.getByLabel("Teacher").selectOption({ label: accounts.teacher(1).email });
+    const teacherOption = dialog.getByLabel("Teacher").locator("option", { hasText: accounts.teacher(1).email });
+    await dialog.getByLabel("Teacher").selectOption((await teacherOption.getAttribute("value")) ?? "");
     await dialog.locator("#meeting-0-start").fill("13:00");
     await dialog.locator("#meeting-0-end").fill("12:00");
     await dialog.getByRole("button", { name: "Create section" }).click();
@@ -131,8 +132,9 @@ test.describe("administration", () => {
     await page.goto("/admin/students");
     await page.getByRole("button", { name: "Add student" }).click();
     const dialog = page.getByRole("dialog");
-    await dialog.getByLabel("Full name").fill(name);
-    await dialog.getByLabel("Email").fill(email);
+    await dialog.getByLabel("Last name").fill(name);
+    await dialog.getByLabel("First name").fill("Created");
+    await dialog.getByLabel("Login email").fill(email);
     await dialog.getByLabel("Initial password").fill(password);
     await dialog.getByLabel("Year level").fill("1");
     await dialog.getByRole("button", { name: "Create student" }).click();
@@ -150,7 +152,7 @@ test.describe("administration", () => {
     await page.getByRole("alertdialog").getByRole("button", { name: "Deactivate student" }).click();
     await expect(row).toContainText("Inactive");
 
-    const other = await browser.newPage({ baseURL: new URL(page.url()).origin });
+    const other = await englishPage(browser, new URL(page.url()).origin);
     await other.goto("/login");
     await other.getByLabel("Email").fill(email);
     await other.getByLabel("Password", { exact: true }).fill(password);
@@ -172,7 +174,8 @@ test.describe("administration", () => {
     await page.goto("/admin/registrations");
     await page.getByRole("button", { name: "Enroll student" }).click();
     const dialog = page.getByRole("dialog");
-    await dialog.getByLabel("Student").selectOption({ label: "Taylor Kim (#3)" });
+    const studentOption = dialog.getByLabel("Student").locator("option", { hasText: "student3@demo.example.edu" });
+    await dialog.getByLabel("Student").selectOption((await studentOption.getAttribute("value")) ?? "");
     await dialog.getByLabel("Section").selectOption(String(section.section_id));
     await dialog.getByRole("button", { name: "Enroll student" }).click();
     await expect(dialog).toBeHidden();
@@ -204,13 +207,14 @@ test.describe("administration", () => {
     await page.goto("/admin/staff");
     await page.getByRole("button", { name: "Add staff" }).click();
     const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Full name").fill("E2E Teacher");
     await dialog.getByLabel("Email").fill(email);
     await dialog.getByLabel("Initial password").fill(password);
     await dialog.getByRole("button", { name: "Create account" }).click();
     await expect(dialog).toBeHidden();
     await expect(page.getByRole("row").filter({ hasText: email })).toContainText("Teacher");
 
-    const other = await browser.newPage({ baseURL: new URL(page.url()).origin });
+    const other = await englishPage(browser, new URL(page.url()).origin);
     await signIn(other, { email, password });
     await expect(other).toHaveURL(/\/teacher$/);
     await other.close();

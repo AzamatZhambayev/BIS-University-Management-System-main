@@ -1,5 +1,5 @@
 import os
-from datetime import date, time
+from datetime import date, time, timedelta
 from types import SimpleNamespace
 
 import httpx
@@ -20,7 +20,15 @@ from app.common import transactions  # noqa: E402
 from app.core.security import hash_password  # noqa: E402
 from app.db import session  # noqa: E402
 from app.main import app  # noqa: E402
-from app.models import Course, CourseSection, SectionMeeting, Semester, Student, User  # noqa: E402
+from app.models import (  # noqa: E402
+    Course,
+    CourseSection,
+    Room,
+    SectionMeeting,
+    Semester,
+    Student,
+    User,
+)
 from app.modules.auth import service as auth_service  # noqa: E402
 from app.modules.auth.schemas import UserOut  # noqa: E402
 
@@ -44,8 +52,9 @@ async def db_factory(monkeypatch):
         await connection.execute(
             text(
                 "TRUNCATE login_failures, refresh_tokens, auth_sessions, "
-                "registrations, section_meetings, "
-                "course_sections, students, courses, semesters, users RESTART IDENTITY CASCADE"
+                "attendance, registrations, section_meetings, "
+                "course_sections, students, courses, semesters, rooms, news, users "
+                "RESTART IDENTITY CASCADE"
             )
         )
     monkeypatch.setattr(transactions, "SessionFactory", factory)
@@ -92,14 +101,17 @@ async def data(db_factory):
         semesters = [
             Semester(
                 name=f"Semester {i}",
-                start_date=date(2026 + i, 1, 1),
-                end_date=date(2026 + i, 6, 1),
+                # Relative to today: semester 0 is running, semester 1 starts later. Fixed calendar
+                # dates would silently turn into "ended" semesters as time passes.
+                start_date=date.today() + timedelta(days=[-30, 180][i]),
+                end_date=date.today() + timedelta(days=[150, 330][i]),
                 is_active=True,
             )
             for i in range(2)
         ]
         course = Course(course_code="CS101", course_title="Programming", credits=3)
-        db.add_all([*students, *semesters, course])
+        rooms = [Room(code=f"R{i}", capacity=30) for i in range(2)]
+        db.add_all([*students, *semesters, course, *rooms])
         await db.flush()
 
         async def section(
@@ -141,6 +153,7 @@ async def data(db_factory):
             sections=[s.section_id for s in sections],
             semesters=[s.semester_id for s in semesters],
             course=course.course_id,
+            rooms=[r.room_id for r in rooms],
         )
 
 

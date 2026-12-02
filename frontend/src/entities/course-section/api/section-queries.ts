@@ -6,7 +6,7 @@ import type { components } from "@/shared/api";
 
 import type { Section, SectionFilters } from "../model/types";
 
-export type RosterStudent = components["schemas"]["StudentOut"];
+export type RosterStudent = components["schemas"]["RosterStudentOut"];
 
 export const sectionQueries = {
   all: ["sections"] as const,
