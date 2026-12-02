@@ -37,6 +37,29 @@ themselves. Changes are merged through pull requests checked by CI (`.github/wor
 - **Used for:** TODO
 - **Checked / changed:** TODO
 
+## @AzamatZhambayev
+
+- **Tools:** Claude Code (CLI).
+- **Used for:** writing the extended backend tests (`backend/tests/test_extended.py`, 20 tests)
+  and the GPA calculator tests (`backend/tests/test_gpa_calculator.py`,
+  `frontend/src/features/grade-forecast/ui/grade-forecast-page.test.tsx`); the pre-commit hook
+  (`.githooks/pre-commit`); setting up required CI checks and branch protection on GitHub;
+  merging the teammates' projects into one branch; explaining the code.
+- **Checked / changed:**
+  - **Tests run.** `backend/tests/test_database.py` (10 tests), `test_extended.py` (20) and the
+    GPA tests (21 backend, 12 frontend) were run against a local PostgreSQL test database. After
+    the merge backend 388 and frontend 179 tests pass; ruff, lint, typecheck and the production
+    build pass.
+  - **GPA tests checked by breaking the code.** The calculator code was temporarily changed (a
+    grade boundary, the admission threshold, credit weighting, rounding of the exam mark, page
+    logic) to see whether the tests fail. Two tests were too weak (one read its thresholds from
+    the code it was testing; one did not check rounding) and were fixed until every change was
+    caught. The code was restored afterwards.
+  - **Pre-commit hook.** It runs ruff and all backend tests; it stopped one commit that failed
+    ruff.
+  - **Test updated after the merge.** The page now shows translated error messages, so one
+    frontend test expects the translated text instead of the server's text.
+
 ## @m0nkrus1 — Backup, Restore & Benchmarking (`ops/backup/`)
 
 This document records how AI assistance was used to design, implement, and verify the PostgreSQL backup, restore, and benchmarking tooling in `ops/backup/`.
