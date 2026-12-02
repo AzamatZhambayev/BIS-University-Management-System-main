@@ -14,4 +14,10 @@ describe("navigation", () => {
     expect(isActiveLink("/admin", "/admin")).toBe(true);
     expect(isActiveLink("/courses/4", "/courses")).toBe(true);
   });
+  it("offers the GPA calculator to students only", () => {
+    const hrefs = (role: keyof typeof NAVIGATION) => NAVIGATION[role].map((item) => item.href);
+    expect(hrefs("STUDENT")).toContain("/grade-calculator");
+    expect(hrefs("TEACHER")).not.toContain("/grade-calculator");
+    expect(hrefs("ADMIN")).not.toContain("/grade-calculator");
+  });
 });
