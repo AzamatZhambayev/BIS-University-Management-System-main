@@ -22,11 +22,11 @@ Slices on one layer never import each other, and other slices use a slice's publ
 
 | Layer | Responsibility | Slices |
 |---|---|---|
-| `pages` | Compose a screen | `login`, `student-dashboard`, `teacher-dashboard`, `admin-dashboard`, `course-catalog`, `course-details`, `my-courses`, `my-schedule`, `profile`, `student-management`, `course-management`, `section-management`, `semester-management`, `registrations-management`, `staff-management`, `forbidden` |
-| `widgets` | Large reusable sections | `app-shell`, `weekly-timetable`, `course-catalog`, `course-sections`, `enrollment-table` |
-| `features` | User actions and their mutations | `auth-by-email`, `logout`, `change-password`, `select-semester`, `register-for-section`, `cancel-registration`, `manage-course`, `manage-section`, `manage-semester`, `manage-student`, `manage-staff`, `manage-registration` |
-| `entities` | Domain types, read queries, query keys, display parts | `user`, `student`, `course`, `course-section`, `semester`, `registration`, `schedule` |
-| `shared` | Domain-free code | `api` (transport, BFF, generated types), `lib`, `ui` |
+| `pages` | Compose a screen | `admin-dashboard`, `admin-support-chat`, `attendance`, `course-catalog`, `course-details`, `course-management`, `forbidden`, `login`, `materials`, `messages`, `my-courses`, `my-schedule`, `news`, `profile`, `registrations-management`, `room-management`, `section-management`, `semester-management`, `staff-management`, `student-dashboard`, `student-grades`, `student-management`, `teacher-dashboard` |
+| `widgets` | Large reusable sections | `app-shell`, `course-catalog`, `course-sections`, `enrollment-table`, `support-chat`, `weekly-timetable` |
+| `features` | User actions and their mutations | `auth-by-email`, `cancel-registration`, `change-password`, `edit-grades`, `edit-profile`, `logout`, `manage-course`, `manage-materials`, `manage-news`, `manage-registration`, `manage-room`, `manage-section`, `manage-semester`, `manage-staff`, `manage-student`, `register-for-section`, `select-semester`, `self-check-in`, `take-attendance` |
+| `entities` | Domain types, read queries, query keys, display parts | `attendance`, `chat`, `course`, `course-section`, `grade`, `materials`, `messaging`, `news`, `registration`, `room`, `schedule`, `semester`, `student`, `user` |
+| `shared` | Domain-free code | `api` (transport, BFF, generated types), `i18n`, `lib`, `ui` |
 
 `entities/user/server.ts` is a second, server-only public API, kept apart so client bundles cannot pull it in.
 
@@ -54,6 +54,12 @@ Next.js instances needs a shared store first.
 shows a 403 screen for the wrong role. FastAPI is the authority on all data. Private pages render dynamically, and proxied
 responses are `Cache-Control: private, no-store`. Each login is a full page load, so no query cache crosses users.
 
+## Languages
+
+The UI is translated into English, Russian and Kazakh with `next-intl`. Strings live in
+`messages/{en,ru,kk}.json` (the three files have the same keys); the locale is chosen with the
+switcher on the login page (`src/shared/i18n/locale-switcher.tsx`) and stored in a cookie.
+
 ## API integration
 
 The browser calls only same-origin `/api/proxy/*`, so no CORS setup or public API URL is needed.
@@ -71,7 +77,7 @@ There are no `NEXT_PUBLIC_*` variables. Copy `.env.example` to `.env.local` to o
 
 ## Local development
 
-Start the backend first (see the root README), then:
+Start the backend first (see [backend/README.md](../backend/README.md#local-setup)), then:
 
 ```bash
 npm install
@@ -104,18 +110,16 @@ Specs need a fresh database, because they use fixed weekly time slots that would
 
 ## Supported features
 
-- **Student:** dashboard, catalog with search and filters, section details, registration, My courses with cancellation, weekly timetable, profile.
-- **Teacher:** assigned sections, teaching schedule, section rosters, profile.
-- **Admin:** totals and charts; student, course, section (multiple meetings), semester and staff management; registrations with filters, status changes and enrollment.
+- **Student:** dashboard, catalog with search and filters, section details, registration, My courses with cancellation, weekly timetable, grades and transcript, attendance with self check-in, course materials, news, messages to teachers, support chat, profile with photo and contact details.
+- **Teacher:** assigned sections, teaching schedule, section rosters, attendance marking and rotating-code check-in, grade entry, materials upload, messages, profile.
+- **Admin:** totals and charts; student, course, section (multiple meetings), semester, room and staff management; registrations with filters, status changes and enrollment; news publishing; support chat.
 
 ## Known limitations
 
 These come from the current API, and the UI does not simulate around them:
 
 - **No server-side search.** Courses and students have no search parameter, and registrations cannot be filtered by status or student. Those filters load the complete list (100 rows per request) and run in the browser, which suits thousands of rows rather than millions.
-- **No instructor names.** Accounts have no name, and `/users` is admin-only, so students see `Instructor #id`. Admins see the teacher's email.
 - **No schedule conflict details.** `SCHEDULE_CONFLICT` does not say which class conflicts, so the message does not either.
 - **No current semester concept.** Several semesters can be active. The UI picks the active term containing today, then the next active term, then the latest term.
-- **No self-service profile or password change.** These exist only for admins. Student passwords cannot be changed through the API at all.
 - **Account status on students.** `StudentOut` has no active flag, so the admin table joins it from `/users`.
 - **Meeting edits.** The backend refuses them while students are enrolled, and the form explains this.

@@ -2,20 +2,20 @@ from datetime import datetime
 
 from pydantic import Field
 
-from app.common.schemas import Input, Output
+from app.common.schemas import Code, Input, Output, Title
 
 
 class CourseCreate(Input):
-    course_code: str = Field(min_length=1, max_length=30)
-    course_title: str = Field(min_length=1, max_length=200)
+    course_code: Code
+    course_title: Title
     description: str | None = None
     credits: int = Field(ge=1, le=30)
     ects: int | None = Field(default=None, ge=1, le=60)
 
 
 class CoursePatch(Input):
-    course_code: str | None = Field(default=None, min_length=1, max_length=30)
-    course_title: str | None = Field(default=None, min_length=1, max_length=200)
+    course_code: Code | None = None
+    course_title: Title | None = None
     description: str | None = None
     credits: int | None = Field(default=None, ge=1, le=30)
     ects: int | None = Field(default=None, ge=1, le=60)

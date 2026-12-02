@@ -45,5 +45,6 @@ test("a teacher sees assigned sections, a roster without emails and a schedule, 
   const denied = await page.request.get(`/api/proxy/sections/${other.section_id}/enrollments`);
   expect(denied.status()).toBe(403);
   await page.goto(`/teacher/sections/${other.section_id}`);
-  await expect(page.getByText("Section is assigned to another teacher.")).toBeVisible();
+  // The interface shows its own translated sentence for the backend's FORBIDDEN code.
+  await expect(page.getByText("You don't have permission to do this.")).toBeVisible();
 });

@@ -18,7 +18,7 @@ import { useMemo, useState } from "react";
 
 import { gradeQueries } from "@/entities/grade";
 import type { CourseGrade, StudentGrades } from "@/entities/grade";
-import { getErrorMessage } from "@/shared/api";
+import { useApiErrorMessage } from "@/shared/api";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Input } from "@/shared/ui/input";
@@ -151,7 +151,7 @@ export function GradeForecastPage() {
   const [nextCredits, setNextCredits] = useState("30");
   const [result, setResult] = useState<ForecastResult>();
   const [selectedSemesterId, setSelectedSemesterId] = useState<number | null>(null);
-  const apiError = (error: unknown) => getErrorMessage(error);
+  const apiError = useApiErrorMessage();
 
   const initialMarks = useMemo(() => getInitialMarks(grades), [grades]);
   const marks = useMemo(() => ({ ...initialMarks, ...edited }), [initialMarks, edited]);

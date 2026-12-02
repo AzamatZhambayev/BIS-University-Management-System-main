@@ -1,9 +1,16 @@
-import { APIRequestContext, Page, expect, request } from "@playwright/test";
+import { APIRequestContext, Browser, Page, expect, request } from "@playwright/test";
 
 function required(name: string): string {
   const value = process.env[name];
   if (!value) throw new Error(`Set ${name} (see "End-to-end tests" in README.md)`);
   return value;
+}
+
+/** The interface defaults to Russian, while the specs read English labels. */
+export async function englishPage(browser: Browser, origin: string): Promise<Page> {
+  const context = await browser.newContext({ baseURL: origin });
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "en", url: origin }]);
+  return context.newPage();
 }
 
 export const accounts = {

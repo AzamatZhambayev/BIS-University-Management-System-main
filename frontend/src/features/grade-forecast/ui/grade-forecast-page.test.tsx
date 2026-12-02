@@ -187,12 +187,13 @@ describe("GradeForecastPage", () => {
     expect(forecastRequests(fetchMock)).toHaveLength(0);
   });
 
-  // Сервер отклонил расчёт (404, не записан на курс): текст ошибки показывается пользователю.
+  // Сервер отклонил расчёт (404, не записан на курс): пользователь видит переведённый
+  // текст ошибки по её коду (errors.NOT_ENROLLED в messages/en.json).
   it("shows the backend error when the projection fails", async () => {
     await openPage({ [FORECAST]: () => apiError(404, "NOT_ENROLLED", "You are not enrolled in this section.") });
     await screen.findByText("Programming");
     await userEvent.click(screen.getByRole("button", { name: /Calculate projection/ }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("You are not enrolled in this section.");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Not enrolled in this section.");
   });
 
   // Кнопка «Reset»: возвращает настоящие баллы из транскрипта (экзамен снова 35)
