@@ -39,6 +39,15 @@ describe("CancelRegistrationButton", () => {
     renderWithClient(<CancelRegistrationButton registrationId={9} courseLabel="CS101" />);
     const dialog = await openDialog();
     await userEvent.click(dialog.getByRole("button", { name: "Cancel registration" }));
-    expect(await dialog.findByRole("alert")).toHaveTextContent("belongs to another student");
+    expect(await dialog.findByRole("alert")).toHaveTextContent("You don't have permission to do this.");
+  });
+
+  it("explains that a graded or finished course can only be cancelled by an administrator", async () => {
+    vi.stubGlobal("fetch", async () => apiError(409, "CANCELLATION_CLOSED"));
+    renderWithClient(<CancelRegistrationButton registrationId={9} courseLabel="CS101" />);
+    const dialog = await openDialog();
+    await userEvent.click(dialog.getByRole("button", { name: "Cancel registration" }));
+    expect(await dialog.findByRole("alert")).toHaveTextContent("This course is graded or finished; ask an administrator to cancel it.");
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
   });
 });

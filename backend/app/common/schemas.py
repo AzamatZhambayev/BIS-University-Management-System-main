@@ -1,8 +1,11 @@
 from typing import Annotated, TypeVar
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
-Name = Annotated[str, Field(min_length=1, max_length=100)]
+# Blank or whitespace-only text is rejected: the value is trimmed before the length check.
+Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+Code = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=30)]
 
 Password = Annotated[str, Field(min_length=12, max_length=128)]
 

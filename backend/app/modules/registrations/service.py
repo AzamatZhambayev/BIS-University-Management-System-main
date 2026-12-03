@@ -9,6 +9,7 @@ from app.common.transactions import transact
 from app.core.exceptions import AppError
 from app.models import CourseSection, Registration, Semester, Student, User
 from app.modules.auth.schemas import UserOut
+from app.modules.grades.service import is_closed
 from app.modules.registrations import repository as registration_repo
 from app.modules.registrations.schemas import RegistrationOut
 from app.modules.sections import repository as section_repo
@@ -84,6 +85,16 @@ async def change_status(actor: UserOut, registration_id: int, status: str) -> Re
             raise AppError(403, "FORBIDDEN", "This registration belongs to another student.")
         await repo.require(db, CourseSection, registration.section_id, lock=True)
         await db.refresh(registration)
+        if actor.role != "ADMIN" and status == "Cancelled":
+            semester = await db.get(Semester, registration.semester_id)
+            # Cancelling removes the course from the transcript, so once the semester has ended or
+            # a final exam mark exists only an administrator may do it.
+            if is_closed(semester) or registration.final_exam is not None:
+                raise AppError(
+                    409,
+                    "CANCELLATION_CLOSED",
+                    "This course is graded or finished; ask an administrator to cancel it.",
+                )
         registration.status = status
         await db.flush()
         return RegistrationOut.model_validate(registration)

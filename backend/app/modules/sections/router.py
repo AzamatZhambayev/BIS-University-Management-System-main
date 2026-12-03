@@ -3,8 +3,12 @@ from fastapi import APIRouter
 from app.api.deps import Admin, CurrentUser, Limit, Offset, StaffActor
 from app.common.schemas import Page
 from app.modules.sections import service
-from app.modules.sections.schemas import SectionCreate, SectionOut, SectionPatch
-from app.modules.students.schemas import StudentOut
+from app.modules.sections.schemas import (
+    RosterStudentOut,
+    SectionCreate,
+    SectionOut,
+    SectionPatch,
+)
 
 router = APIRouter(prefix="/sections", tags=["Sections"])
 
@@ -41,7 +45,7 @@ async def get_section(section_id: int, user: CurrentUser):
     return await service.get_section(section_id)
 
 
-@router.get("/{section_id}/enrollments", response_model=Page[StudentOut])
+@router.get("/{section_id}/enrollments", response_model=Page[RosterStudentOut])
 async def roster(section_id: int, user: StaffActor, offset: Offset = 0, limit: Limit = 20):
     return await service.roster(user, section_id, offset, limit)
 
